@@ -50,6 +50,7 @@ jobs:
           .\.venv-ci\Scripts\python.exe -m pytest tests/ -v --junitxml=reports/pytest-results.xml
 
       - name: Install Bandit in separate environment
+        shell: pwsh
         run: |
           uv venv .venv-bandit --python 3.10
           uv pip install --python .venv-bandit/Scripts/python.exe bandit
@@ -59,7 +60,7 @@ jobs:
         run: |
           .\.venv-bandit\Scripts\python.exe -m bandit -r app/ -f json -o reports/bandit-report.json
 
-            - name: Install pip-audit in separate environment
+      - name: Install pip-audit in separate environment
         shell: pwsh
         run: |
           uv python install 3.11
