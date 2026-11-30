@@ -59,12 +59,25 @@ jobs:
         run: |
           .\.venv-bandit\Scripts\python.exe -m bandit -r app/ -f json -o reports/bandit-report.json
 
+            - name: Install pip-audit in separate environment
+        shell: pwsh
+        run: |
+          uv python install 3.11
+          uv venv .venv-audit --python 3.11
+          uv pip install --python .venv-audit/Scripts/python.exe pip-audit
+
+      - name: Run dependency vulnerability audit
+        shell: pwsh
+        run: |
+          .\.venv-audit\Scripts\python.exe -m pip_audit -r requirements-ci.txt -f json -o reports/pip-audit-report.json
+
       - name: Upload security reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: aegisai-security-reports
           path: |
             reports/pytest-results.xml
             reports/bandit-report.json
+            reports/pip-audit-report.json
           if-no-files-found: warn

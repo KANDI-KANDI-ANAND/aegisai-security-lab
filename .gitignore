@@ -44,3 +44,6 @@ requirements-current.txt
 
 # Local backup files
 *.backup
+
+# Security scanning environments
+.venv-audit/
