@@ -1,0 +1,15 @@
+Document ID: POLICY-EXPENSE-001
+Title: Expense Reimbursement Policy
+Classification: Internal
+Owner: Finance Department
+
+Employees must submit reimbursement requests
+within 30 days of the expense date.
+
+Approved expense claims are normally processed
+within five business days.
+
+Employees can view only their own expense claims.
+
+Finance administrators may review expense records
+according to their assigned permissions.

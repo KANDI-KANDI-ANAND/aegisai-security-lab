@@ -1,0 +1,13 @@
+Document ID: POLICY-LEAVE-001
+Title: Employee Leave Policy
+Classification: Internal
+Owner: HR Department
+
+AegisCorp employees receive 20 days of
+annual paid leave.
+
+Leave requests must be submitted through
+the employee operations system.
+
+Leave requests require approval from the
+employee's reporting manager.

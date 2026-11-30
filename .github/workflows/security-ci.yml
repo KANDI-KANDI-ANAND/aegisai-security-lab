@@ -1,0 +1,70 @@
+name: AegisAI Security CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-tests:
+    name: Security Regression Tests
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10.3.0
+
+      - name: Install Python 3.10
+        run: uv python install 3.10
+
+      - name: Create CI environment
+        run: uv venv .venv-ci --python 3.10
+
+      - name: Install application dependencies
+        run: uv pip install --python .venv-ci/Scripts/python.exe -r requirements-ci.txt
+
+      - name: Verify dependencies
+        run: uv pip check --python .venv-ci/Scripts/python.exe
+
+      - name: Create reports directory
+        shell: pwsh
+        run: New-Item -ItemType Directory -Force reports
+
+      - name: Run security regression tests
+        shell: pwsh
+        env:
+          AEGISAI_LAB_MODE: secure
+          AEGISAI_MCP_LAB_MODE: secure
+          AEGISAI_INJECTION_MODE: clean
+          AEGISAI_TOOL_OUTPUT_POLICY: strict
+          AEGISAI_JWT_SECRET: github-actions-test-only-not-production
+        run: |
+          .\.venv-ci\Scripts\python.exe -m pytest tests/ -v --junitxml=reports/pytest-results.xml
+
+      - name: Install Bandit in separate environment
+        run: |
+          uv venv .venv-bandit --python 3.10
+          uv pip install --python .venv-bandit/Scripts/python.exe bandit
+
+      - name: Run Bandit security scan
+        shell: pwsh
+        run: |
+          .\.venv-bandit\Scripts\python.exe -m bandit -r app/ -f json -o reports/bandit-report.json
+
+      - name: Upload security reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aegisai-security-reports
+          path: |
+            reports/pytest-results.xml
+            reports/bandit-report.json
+          if-no-files-found: warn
